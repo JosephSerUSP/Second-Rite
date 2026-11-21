@@ -96,8 +96,8 @@ The full deterministic/golden suite is documented in `AGENTS.md` and [`docs/SPEC
 
 | Path | Role |
 | --- | --- |
-| `engine/` | reusable runtime semantics and authoritative domain behavior |
-| `presentation/` | reusable rendering, UI, animation, and presentation consumers of engine truth |
+| `runtime/engine/` | reusable runtime semantics and authoritative domain behavior |
+| `runtime/presentation/` | reusable rendering, UI, animation, and presentation consumers of engine truth |
 | `projects/hichaukitoden-game/` | Second Gate Project: authored `data/`, `assets/`, and game-design `docs/` |
 | `studio/editor/` | Thestra Studio application and authoring tooling |
 | `tools/export/` | Project staging/export and hermetic materialization tooling |

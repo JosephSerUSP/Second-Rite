@@ -20,9 +20,13 @@ if ([string]::IsNullOrWhiteSpace($GameRoot)) {
 $game = [System.IO.Path]::GetFullPath($GameRoot)
 
 try {
-    & lovec $game validate
+    & lovec $game validate | Tee-Object -Variable validateOutput
     if ($LASTEXITCODE -ne 0) {
         throw "G1 failed (exit $LASTEXITCODE)"
+    }
+    # #1502: fail closed if the host exits 0 without printing the verdict.
+    if (-not ($validateOutput -match "^VALIDATE OK")) {
+        throw "G1 exited 0 without a 'VALIDATE OK' verdict"
     }
 } finally {
     if ($ownedGameRoot) {

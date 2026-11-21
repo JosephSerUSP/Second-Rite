@@ -378,15 +378,17 @@ no draw mode (G1); a registry entry nothing implements (G4 reports it).
 For Blender work, start at [the authoring routes](tools/blender/README.md).
 
 ```
-main.lua                 host: love.load/update/draw, CLI modes, input
-main.js                  Electron shell for the editor (npm start / runEditor.bat)
-engine/                  interpreter, validator, battle, flows, session,
+runtime/main.lua         host: love.load/update/draw, CLI modes, input
+studio/main.js           Electron shell for the editor (npm start / runEditor.bat)
+runtime/engine/          interpreter, validator, battle, flows, session,
                          savegame, scene_host, traits, effects, targeting
-presentation/            window_renderer (declarative UI), world_renderer,
+runtime/presentation/    window_renderer (declarative UI), world_renderer,
                          viewport_3d (raycaster), renderer (shared FX +
                          window-content drawers), animation_player
-data/*.json              ALL content + engine.json registry
-studio/editor/            Node + vanilla JS editor (no build step)
+projects/*/data/*.json   authored Project content + engine.json registry
+                         (Second Gate lives at projects/hichaukitoden-game/;
+                         shared base defaults live in rtp/)
+studio/editor/           Node + vanilla JS editor (no build step)
 tools/asset-gen/         image-model art generation (Python) + its own local web
                          UI (server.py + ui/); staged, then promoted into
                          assets/ by hand. Deliberately NOT part of the editor.
@@ -400,11 +402,11 @@ tools/asset-gen/         image-model art generation (Python) + its own local web
                          Seamless textures are scored, not eyeballed: see the
                          "Local generation" section of its README before
                          touching anything that tiles.
-tools/blender/          Read `tools/blender/README.md` for intent -> entry point
+tools/blender/           Read `tools/blender/README.md` for intent -> entry point
                          -> gate -> lane brief. Adopted .blend files are SOURCE
                          AUTHORITY: edit directly; never regenerate them.
 tools/golden/            gate scripts + reference logs
-tests/                   unit suites, registered in main.lua's unittest branch
+tests/                   unit suites, registered in runtime/main.lua's unittest branch
 userPerform/             .bat gate runners for the owner to run locally
 docs/archive/            frozen history — not instructions
 inspiration/             **A DIFFERENT (JavaScript) GAME** kept as reference.

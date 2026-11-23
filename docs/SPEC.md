@@ -278,10 +278,10 @@ Node runtime. Authoring routes and verification boundaries are in
   host-side fallback (24.07.2026); an unrecognized `draw` is a hard error in
   `scene_host.draw` and a G1 failure:
   - `"draw": "windows"` — rendered entirely from the `windows` array by
-    `presentation/window_renderer.lua`. 14 of 15 scenes, battle included
-    (the old "legacy-drawn holdout frozen pending Summoner rework" state is
-    over). Such a scene may also set `"backdrop": "map"` to show the world
-    behind its windows, VN-style.
+    `presentation/window_renderer.lua`. Every windows-drawn scene, battle included
+    (22 of 23 scenes; only `map` uses `"draw": "world"` — the old "legacy-drawn
+    holdout frozen pending Summoner rework" state is over). Such a scene may
+    also set `"backdrop": "map"` to show the world behind its windows, VN-style.
   - `"draw": "world"` — a world view named by `world` (registry:
     `presentation/world_renderer.lua`), with the scene's windows layered on
     top by the same window renderer. Only `map` (`world: "map"`, the
@@ -2425,8 +2425,9 @@ Each of these is a real defect this project shipped or nearly shipped:
   `DATA_FILES` entry via `JSON.stringify(…, 2)`, reformatting compact
   hand-authored JSON. Before reverting a "dirty" data file, compare *content*,
   not formatting: parse both sides and diff normalized JSON.
-- **A new data file goes in BOTH manifests** — `DATA_FILES` in
-  `engine/server.lua` *and* `studio/editor/server.js`.
+- **Authored database resources live in one shared manifest** —
+  `runtime/engine/data/authored_storage_manifest.json` (consumed by both
+  `runtime/engine/server.lua` and `studio/editor/server.js`).
 
 ### 5.3 Branches, integration and what CI actually covers
 
@@ -2630,7 +2631,7 @@ data is never a fallback. The staged tree contains exactly one `data/` root.
 The staging allowlist never copies the editor, test suites, golden fixtures,
 generation tooling, or repository metadata. The packer creates
 `dist/Second Rite.love` from that staged root and uses the release-only
-`tools/export/release-conf.lua`, keeping development console settings out of a
+`runtime/release-conf.lua`, keeping development console settings out of a
 distributed archive. A shipped archive therefore has no runtime authored-root
 selection protocol: the complete resolved player game is already materialized.
 

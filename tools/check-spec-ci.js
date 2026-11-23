@@ -67,9 +67,9 @@ expect(workflowHas(/\r?\n\s*pull_request:\s*(?:\r?\n|#)/),
     'verify.yml no longer triggers on pull requests as §5.3 states');
 
 const hosted = [
-    ['G1', /lovec\.exe?\s+\.\s+validate|\$env:LOVEC\s+\.\s+validate/],
-    ['unit', /\$env:LOVEC\s+\.\s+unittest/],
-    ['save', /\$env:LOVEC\s+\.\s+savetest/],
+    ['G1', /(?:\$env:LOVEC\s+\$env:THESTRA_GATE_ROOT|lovec\.exe?\s+\.)\s+validate/],
+    ['unit', /tools\/ci\/run-staged-unit\.ps1/],
+    ['save', /(?:\$env:LOVEC\s+\$env:THESTRA_GATE_ROOT|lovec\.exe?\s+\.)\s+savetest/],
     ['G2', /tools\/golden\/check\.ps1/],
     ['G3', /tools\/golden\/check-ui\.ps1/],
     ['G4', /tools\/golden\/check-state\.ps1/],

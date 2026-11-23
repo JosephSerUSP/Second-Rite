@@ -74,11 +74,11 @@ Two additional checks now stand beneath the rung, both in the lab validation lan
 2. **The specimen must be machine-played to a terminal state.** Every specimen declares, in its own scene data, the condition that means it finished:
 
    ```json
-   "terminal": { "reached": "v.win == true" }
+   "terminal": { "reached": "sceneState.win == true" }
    "terminal": { "none": "conversation specimen, not a scored loop" }
    ```
 
-   `lovec . play-scene <id>` replays the authored input script through the same `scene_host.keypressed` path real input uses, then evaluates that condition. A missing declaration fails: *"this one never ends"* is a claim an author makes on the record, so a conversation can be told apart from a game nobody can finish.
+   `lovec <stageDir> play-scene <id>` replays the authored input script through the same `scene_host.keypressed` path real input uses, then evaluates that condition. A missing declaration fails: *"this one never ends"* is a claim an author makes on the record, so a conversation can be told apart from a game nobody can finish.
 
 A specimen that cannot demonstrate reaching a terminal state cannot be marked `READY FOR OWNER PLAYTEST`.
 

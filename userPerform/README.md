@@ -19,15 +19,15 @@ Run whichever gates a change could affect. Re-run after each merge.
 | `G2-golden.bat` | Battle golden-master | Prints `Golden log matches.` |
 | `G3-golden-ui.bat` | Per-scene UI traces | Every scene prints `Golden UI log matches` |
 | `G4-engine-state.bat` | Docs match the engine | Prints `Engine state doc matches.` |
-| `G5-golden-screens.bat` | Rendered frame byte-identity | Prints `SCREENS OK` (122/122 match) |
-| `G6-golden-editor.bat` | Editor frame byte-identity | Prints `EDITOR SCREENS OK` (37/37 match) |
+| `G5-golden-screens.bat` | Rendered frame byte-identity | Prints `SCREENS OK` (every classic and wide frame matches) |
+| `G6-golden-editor.bat` | Editor frame byte-identity | Prints `EDITOR SCREENS OK` (every editor frame matches) |
 | `editor-check.bat` | Editor console (not numbered) | Editor loads, **zero** console errors, Save round-trips |
 
 Not a gate, but it lives here because it needs a browser and a paid API key:
 
 | Script | What | Notes |
 |---|---|---|
-| `runAssetGen.bat` | Art generation UI (`tools/asset-gen`) | Needs Python + `Pillow`/`requests` and `OPENAI_API_KEY`. Writes into `assets/` only when you press Promote. |
+| `runAssetGen.bat` | Art generation UI (`tools/asset-gen`) | Needs Python + `Pillow`/`requests` and `OPENAI_API_KEY`. Writes into the selected Project's `assets/` only when you press Promote. |
 
 Notes:
 - **G1:** the line `[formula] error in 'os.time()'` is an expected sandbox
@@ -52,7 +52,7 @@ Notes:
   port and drives a headless Chrome through every tab and modal, so it does not
   disturb (or read from) a dev server you already have on 8080. It is
   **read-only** — no step calls Save, which matters because the editor writes
-  form edits straight through to `data/*.json`. Differing frames land in
+  form edits straight through to `projects/hichaukitoden-game/data/`. Differing frames land in
   `tools/golden/editor-screens-actual/` (gitignored); open them next to
   `tools/golden/editor-screens/`. Same rule as G2/G3/G5: never recapture to
   clear a red diff. It compares *pixels* in a browser, so a Chrome or font
@@ -60,7 +60,7 @@ Notes:
   `capture-editor.ps1` run. Needs Node, Python with `websocket-client`
   (`pip install websocket-client`), and Chrome.
 - **editor-check:** needs Node; close the window (Ctrl+C) to stop the server.
-  The editor writes straight to `data/*.json` — run `git diff data/` after.
+  The editor writes straight to `projects/hichaukitoden-game/data/` — run `git diff projects/hichaukitoden-game/data/` after.
   (This script used to be called `G3-editor.bat`, which collided with SPEC's
   G3 = golden UI; renamed 24.07.2026.)
 

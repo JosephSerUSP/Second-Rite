@@ -5,7 +5,7 @@ on:
     paths:
       - package.json
       - package-lock.json
-      - main.js
+      - studio/main.js
       - studio/editor/project-watcher.js
       - studio/editor/project-resource-invalidation.js
       - studio/editor/studio-electron.js

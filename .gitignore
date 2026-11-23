@@ -1,6 +1,6 @@
 dist/
 
-# Player save files (per-machine; written by engine/savegame.lua)
+# Player save files (per-machine; written by runtime/engine/savegame.lua)
 saves/
 screenshots/
 node_modules/
@@ -28,7 +28,7 @@ exports/maps/*.blend
 
 # .blend files are authoritative source; Blender's numbered safety backups
 # (.blend1, .blend2, ...) are workstation state, never source assets --
-# docs/asset-pipeline/BLENDER_CORE.md and assets/authoring/items/README.md.
+# docs/asset-pipeline/BLENDER_CORE.md and projects/hichaukitoden-game/assets/authoring/items/README.md.
 # Repository-wide on purpose: this was scoped to assets/authoring/items until
 # #671, and 14 backups accumulated under assets/geometry without anyone
 # noticing. A rule with a directory list is a rule someone has to remember to

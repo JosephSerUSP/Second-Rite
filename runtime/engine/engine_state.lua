@@ -149,7 +149,7 @@ function engine_state.build(loader)
 
     line("# Engine State (generated -- do not edit)")
     line()
-    line("Produced by `lovec . engine-state` (`engine/engine_state.lua`) and gated")
+    line("Produced by `lovec <gateRoot> engine-state` (`runtime/engine/engine_state.lua`) and gated")
     line("by G4 (`tools/golden/check-state.ps1`), which regenerates this file and")
     line("fails on any diff. This is the authority on **what exists**; `docs/SPEC.md`")
     line("is the authority on **why and how**. Hand edits will be overwritten and")

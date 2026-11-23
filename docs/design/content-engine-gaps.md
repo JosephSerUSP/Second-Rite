@@ -30,7 +30,7 @@ final schema.
 ### Critical rates
 
 Critical chance is a balance lever, not free power. Weapon/actor CRI values
-should be judged against the trait budgets in `item-atlas-expansion.md` rather
+should be judged against the trait budgets in `projects/hichaukitoden-game/docs/archive/legacy-repo-design/item-atlas-expansion.md` rather
 than inherited from an old dataset merely because a number already exists.
 Ordinary bonuses should remain meaningfully below signature bonuses unless a
 specific item's identity justifies the exception.

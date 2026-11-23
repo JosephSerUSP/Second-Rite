@@ -3,7 +3,7 @@ name: Studio Playwright behavior
 on:
   pull_request:
     paths:
-      - "main.js"
+      - "studio/main.js"
       - "package.json"
       - "package-lock.json"
       - "tools/semantic-roots.js"

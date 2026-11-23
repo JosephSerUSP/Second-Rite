@@ -8,8 +8,6 @@ on:
       - tools/export/archive.js
       - tools/export/archive.test.js
       - tools/export/export-game.js
-      - tools/export/pack-love.ps1
-      - tools/export/pack-directory.ps1
       - .github/workflows/archive-adapter.yml
   workflow_dispatch:
 

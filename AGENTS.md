@@ -247,10 +247,10 @@ it. Practical consequences an agent must internalize:
   project, format, cache or animate the resolved fact, but must not rewind,
   replay, repair, infer or independently reproduce that mutation. Battle is the
   reference seam: `Battle:resolveRound()` leaves `Battle` / `Battler` /
-  `GameSession` fully resolved, while `presentation/battle_view.lua` may retain
+  `GameSession` fully resolved, while `runtime/presentation/battle_view.lua` may retain
   an earlier visual frame until its event/animation beat lands. A layer that
   needs to reveal a transition later reads a **resolved fact** the owner
-  published (`engine/resolved_event.lua`) and fails loudly when one is missing —
+  published (`runtime/engine/resolved_event.lua`) and fails loudly when one is missing —
   it never reconstructs the transition from an amount. Adding a new gameplay
   field must never require adding it to a presentation rollback list.
 - **One event editor, everywhere, sharing one clipboard.** Every command list
@@ -275,7 +275,7 @@ it. Practical consequences an agent must internalize:
   `getActor(id)` hand back the one table every holder sees — `battler.equipment[slot]`
   is a *reference*, not a copy. Per-instance state belongs on the instance
   (e.g. ward charges on `battler.wardCharges`, keyed by slot), and anything
-  stored there must round-trip through `engine/savegame.lua`.
+  stored there must round-trip through `runtime/engine/savegame.lua`.
 - **Identifiers never carry a product name (#288).** Internal identifiers use
   the permanent codenames `hichaukitoden` (game/runtime) and
   `hichaukitoden-maker` (engine, Studio, toolchain). Display names — the game's
@@ -286,8 +286,8 @@ it. Practical consequences an agent must internalize:
   rendered UI. Existing `SECOND_RITE_*` / `second-rite-*` identifiers move only
   when touched for another reason. "The Second Rite" in `lore.json` is an
   in-world ritual, not the product name, and stays.
-- **Owner-supervised:** changes to `engine/battle.lua` and
-  `engine/scenes/battle.lua` are never made autonomously.
+- **Owner-supervised:** changes to `runtime/engine/battle.lua` and
+  `runtime/engine/scenes/battle.lua` are never made autonomously.
 - **No copy-pasted logic or coordinate math.** Layout/geometry lives in shared
   helpers; editor form fields come from the schema layer
   (`studio/editor/js/entity-forms.js`), not hand-written DOM. The icon picker's
@@ -295,12 +295,12 @@ it. Practical consequences an agent must internalize:
   SPEC §4.3, not a general exception or precedent; update it with the shader
   and do not create another such pair.
 - **Every icon is drawn by `ui.drawIcon`.** Nothing outside
-  `presentation/ui.lua` computes iconset coordinates, builds icon quads or
+  `runtime/presentation/ui.lua` computes iconset coordinates, builds icon quads or
   touches `iconset.png`. New icon presentation (borders, overlays, stack
   counts) goes in the one renderer, not the caller. SPEC §1.21.
 - **The engine never requires presentation.** Use the
-  `interpreter.bindPresentation` seam. (`engine/validator.lua` and
-  `engine/cli_tools.lua` are the deliberate exceptions: they are build tools
+  `interpreter.bindPresentation` seam. (`runtime/engine/validator.lua` and
+  `runtime/engine/cli_tools.lua` are the deliberate exceptions: they are build tools
   that validate presentation data, not runtime engine code.)
 - **Presentation feel is a rule, not a preference** — rich vertical gradients for
   major menus (never flat dark overlays), panels that slide via timer states,
@@ -353,12 +353,12 @@ no gate can catch it. **If you hit a trap that a gate could have caught, add the
 gate instead of adding a line here** (that is how the item-type trap below became
 a G1 check).
 
-- **The editor dev server writes straight to `data/*.json`.** After browser
-  testing, always `git diff data/` — it is not sandboxed.
+- **The editor dev server writes straight to `projects/hichaukitoden-game/data/`.** After browser
+  testing, always `git diff projects/hichaukitoden-game/data/` — it is not sandboxed.
 - **Commands store their id under `cmd`**, always (the legacy `type` key was
   purged). Sub-command lists are always `commands`, never `script`.
 - **After rewriting a JSON file programmatically, re-dump with its original
-  indent** (`data/tilesets.json` is 4-space; most others are 2-space) or the
+  indent** (fragmented `tilesets/*.json` vs 2-space for most others) or the
   diff becomes unreadable noise.
 - **`docs/ENGINE-STATE.md` is ASCII-only on purpose** — it is byte-compared by
   both a PowerShell and a bash gate, and PowerShell 5.1 reads files as ANSI.

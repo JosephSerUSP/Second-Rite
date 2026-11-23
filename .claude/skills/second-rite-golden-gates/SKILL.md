@@ -46,8 +46,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\golden\check.ps1
 Since #700 the repository root owns no `data/`, so a bare `lovec . <command>`
 cannot run any gate. Each `.ps1` above stages the default Project through
 `tools/ci/stage-project-gates.js` and removes the stage afterwards. To run
-several gates against one stage — or to run `unittest` / `savetest`, which have
-no wrapper — stage once and pass it in:
+several gates against one stage — or to run `unittest` (`tools/ci/run-staged-unit.ps1`)
+or `savetest` (`lovec . savetest` from `$gateRoot`) — stage once and pass it in:
 
 ```bash
 node tools/ci/stage-project-gates.js --output "$gateRoot"
@@ -138,7 +138,7 @@ These have each cost a real debugging session.
   actually lives in — `git worktree list` first. Gates read the working tree,
   not the branch name.
 - `git status` before anything that writes. The editor dev server writes form
-  edits **straight through to `data/*.json`**, and asset generators overwrite
+  edits **straight through to `projects/hichaukitoden-game/data/`**, and asset generators overwrite
   owner-hand-edited PNGs.
 
 **G5**
@@ -151,7 +151,7 @@ These have each cost a real debugging session.
 
 **G6**
 - Read-only by construction — **no step may save**, because the editor writes
-  through to `data/`.
+  through to `projects/hichaukitoden-game/data/`.
 - Placeholder status text renders before the real value, so a frame captured
   too early is a false diff.
 - Piping its stdout can deadlock; redirect to a file as `check-screens.ps1`

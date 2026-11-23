@@ -8,7 +8,7 @@ There is no Campaign-style alternate active-content root inside a Project.
 
 Thestra tooling resolves installation/repository, runtime, RTP/defaults, Studio, and opened Project roots through the shared `tools/semantic-roots.js` authority. Project `data/` and `assets/` roots are derived only from the selected Project. Disposable stage/snapshot roots remain short-lived products of the staging boundary rather than a second authored root.
 
-The current checkout happens to use the repository root as runtime, Studio, and the default Second Gate Project. That physical equality is **development policy, not ownership semantics**. Installation roots are valid even when they contain no Project `data/`; the default Project is a separate policy input so moving Second Gate under `projects/...` does not redefine what “runtime” or “Studio” means.
+The repository root is the **Thestra installation** (owning `runtime/`, `rtp/`, and `studio/`), and the default Second Gate Project lives at `projects/hichaukitoden-game/`. Because installation and Project are distinct roots, moving or copying any Project never redefines what “runtime” or “Studio” means.
 
 `THESTRA_RUNTIME_ROOT`, `THESTRA_RTP_ROOT`, `THESTRA_STUDIO_ROOT`, and `SECOND_RITE_PROJECT` select those distinct roles when an installed/development host needs explicit roots. Individual consumers should receive or query these semantic roots rather than reconstructing checkout topology independently.
 
@@ -26,7 +26,7 @@ Player-facing application/release identity belongs to the Project in `data/proje
 
 New Project writes this file automatically. A legacy Project without it receives neutral values derived only from that Project directory name; it does **not** inherit Second Gate naming. Authored invalid/unsafe fields fail loudly rather than silently falling back.
 
-The installed `tools/export/release-conf.lua` is an identity-neutral template. Normal staging/export materializes the selected Project's LÖVE identity and window title into the runnable `conf.lua`, while artifact names and build metadata come from the same Project identity. Changing an external Project's `data/project.json` therefore changes its exported identity without changing installed Thestra.
+The installed `runtime/release-conf.lua` is an identity-neutral template. Normal staging/export materializes the selected Project's LÖVE identity and window title into the runnable `conf.lua`, while artifact names and build metadata come from the same Project identity. Changing an external Project's `data/project.json` therefore changes its exported identity without changing installed Thestra.
 
 Root `conf.lua` is the current same-checkout developer configuration; it is not copied by the runtime manifest into external/exported Projects.
 
@@ -55,7 +55,7 @@ The bootstrap deliberately contains no Second Gate maps, creatures, items, writi
 
 ### Fragmented catalog rule for authors and agents
 
-Not every fragmented resource uses the same physical shape. Check `engine/data/authored_storage_manifest.json` rather than guessing from another catalog.
+Not every fragmented resource uses the same physical shape. Check `runtime/engine/data/authored_storage_manifest.json` rather than guessing from another catalog.
 
 **Ordered collections** such as Maps, Scenes, and Units use an `index.json` that owns their ordered fragment list.
 
@@ -127,7 +127,7 @@ For progression this creates Project-owned `data/progression.json`. Re-running `
 A Project fork copies only the source Project's `data/` and `assets/` trees into a new root. It does not clone the repository, editor, runtime, reports, or arbitrary source-root files. Because `data/project.json` is Project-owned, a fork initially retains the source Project's release identity until the author deliberately changes it.
 
 ```text
-npm run project -- fork . projects/labs/second-gate-variant
+npm run project -- fork projects/hichaukitoden-game projects/labs/second-gate-variant
 npm start -- --project projects/labs/second-gate-variant
 ```
 
@@ -176,7 +176,7 @@ For an agent asked to create a separate game inside this repository:
 2. make content edits only beneath that Project root;
 3. inspect inherited defaults before localizing them rather than copying RTP files by hand;
 4. run validation/Test Play through the installed Thestra runtime/staging boundary;
-5. never use root Second Gate `data/` or `assets/` as scratch space;
+5. never use Second Gate's `projects/hichaukitoden-game/data/` or `assets/` as scratch space;
 6. preserve each resource's authored-storage representation rather than inventing or copying another catalog's index shape;
 7. keep player/release identity in `data/project.json`, never in installed Thestra tooling;
 8. for player-facing visuals, establish `art/asset-gen.json`, keep source/specs under `art/source/`, and use `tools/asset-gen/gen.py --project <root> ...` so prompts, provenance, contact sheets and promoted assets stay Project-owned.
@@ -210,7 +210,7 @@ npm run project -- create projects/labs/<slug>
 For a deliberate Second Gate-derived variant:
 
 ```text
-npm run project -- fork . projects/labs/<slug>
+npm run project -- fork projects/hichaukitoden-game projects/labs/<slug>
 ```
 
 For current prompt-driven generation:

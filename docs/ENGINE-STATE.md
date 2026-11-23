@@ -1,6 +1,6 @@
 # Engine State (generated -- do not edit)
 
-Produced by `lovec . engine-state` (`engine/engine_state.lua`) and gated
+Produced by `lovec <gateRoot> engine-state` (`runtime/engine/engine_state.lua`) and gated
 by G4 (`tools/golden/check-state.ps1`), which regenerates this file and
 fails on any diff. This is the authority on **what exists**; `docs/SPEC.md`
 is the authority on **why and how**. Hand edits will be overwritten and

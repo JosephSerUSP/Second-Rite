@@ -2105,8 +2105,8 @@ height almost at once and then unrolls sideways.
 
 | Gate | Command | Guards |
 |------|---------|--------|
-| G1 validate | `lovec . validate` → `VALIDATE OK` | Cross-references (every id link in data, incl. graphs/quests/scriptIds), command trees vs registry, formula compilation, targeting specs, scene windows, animation tracks, meta keys, zero-SCRIPT battle phases, required flow phases. |
-| G2 golden battle | `tools/golden/check.ps1` | Battle simulation event log byte-identity, one reference per fixture (`tools/golden/battle_<key>.log`; fixtures authored in `data/goldenBattles.json`). Never regenerate to silence a red diff — regeneration is a reviewed, owner-signed action. |
+| G1 validate | `tools/golden/check-validate.ps1` → `VALIDATE OK` | Cross-references (every id link in data, incl. graphs/quests/scriptIds), command trees vs registry, formula compilation, targeting specs, scene windows, animation tracks, meta keys, zero-SCRIPT battle phases, required flow phases. |
+| G2 golden battle | `tools/golden/check.ps1` | Battle simulation event log byte-identity, one reference per fixture (`tools/golden/battle_<key>.log`; fixtures authored in the Project's `data/goldenBattles.json`). Never regenerate to silence a red diff — regeneration is a reviewed, owner-signed action. |
 | G3 golden UI | `tools/golden/check-ui.ps1` | Per-scene UI trace identity for every scene. |
 | G4 engine state | `tools/golden/check-state.ps1` | `docs/ENGINE-STATE.md` matches what the engine actually reports (scene inventory + draw modes, registry counts, **registry entries with no implementation**, flow phases, content inventory). |
 | G5 golden screens | `tools/golden/check-screens.ps1` → `SCREENS OK` | Rendered frame byte-identity, per scene and per goldenScript step. The only gate that can see the 3D world view. |
@@ -2157,7 +2157,7 @@ nothing); an evolution `cost.item` that is not a `promotion_key`; a discipline
 take. The reverse flag direction (written, never read) only warns: a flag may
 legitimately be staged ahead of the content that reads it.
 
-**Reachability is a report, not a gate:** `lovec . reachability`. It sweeps for
+**Reachability is a report, not a gate:** `lovec <gateRoot> reachability`. It sweeps for
 content that resolves but that nothing can produce — items no reachable shop
 sells and no craft yields, shops no `OPEN_SHOP` opens, creatures no pool or
 promotion path grants, states nothing applies, common events nothing calls — and
@@ -2209,7 +2209,7 @@ health from game content churn.
   service where available; and final-fidelity/runtime truth remains in LÖVE.
   Studio must never add a parallel handwritten semantic implementation or
   treat a presentation adapter as a second authority.
-- Validation goes through the real engine too (`lovec . validate` via
+- Validation goes through the real engine too (`lovec <stageDir> validate` via
   `GET /validate`) — no duplicated schema in JS.
 
 ### 4.1 One event language, one editor, one clipboard (27.07.2026)

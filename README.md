@@ -68,10 +68,10 @@ runStudioInteractionReview.bat
 ```
 
 This opens Thestra Studio directly on the authored Second Gate Project for
-OWNER INTERACTION REVIEW. `runEditor.bat` remains the generic no-project
-launcher.
+OWNER INTERACTION REVIEW. `runEditor.bat` also opens `projects\hichaukitoden-game`
+(installing `node_modules` first if missing and pausing on startup errors).
 
-or:
+or for the generic no-project launcher:
 
 ```text
 npm start

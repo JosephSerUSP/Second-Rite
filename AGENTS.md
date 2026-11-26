@@ -166,12 +166,12 @@ whether a gate passes, and a failed timing write never turns a green step red.
 **CI uses `--record` instead**, which stores a timing for a command the caller
 already ran, leaving that command byte-identical to what it was before:
 
-```
- = [System.Diagnostics.Stopwatch]::StartNew()
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/golden/check.ps1 -GameRoot :THESTRA_GATE_ROOT
- = 
-.Stop()
-node tools/ci/time-step.js --record --label "G2 battle" --ms .ElapsedMilliseconds --exit 
+```powershell
+$__sw = [System.Diagnostics.Stopwatch]::StartNew()
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/golden/check.ps1 -GameRoot "$env:THESTRA_GATE_ROOT"
+$__code = $LASTEXITCODE
+$__sw.Stop()
+node tools/ci/time-step.js --record --label "G2 battle" --ms $__sw.ElapsedMilliseconds --exit $__code
 ```
 
 Use `--record` for anything whose environment is load-bearing, PowerShell

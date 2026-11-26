@@ -321,7 +321,7 @@ the authored-then-generated source order is decided. A map that derives nothing
 but authors a correction composes over a full-white neutral base. A map that
 authors nothing and derives nothing resolves to nil.
 
-Migration runs through the engine, not offline: `lovec . lightmigrate` loads
+Migration runs through the engine, not offline: `lovec <gateRoot> lightmigrate` loads
 the map by the real path and derives the correction against the base the
 RUNTIME bakes. This is not a convenience. `injectTilesetFeatures` adds
 light-emitting fixtures that exist only after a load -- map 1 authors 6 light
@@ -351,7 +351,7 @@ disagree about what a correction means.
     UVs and baked-light colors also live with the cached surface descriptor.
     Openings, billboards, visibility and near-plane
     clipping remain camera-dependent per-frame work rather than stale cached
-    approximations. `lovec . profile-3d <mapId> <frames>` profiles this live
+    approximations. `lovec <gateRoot> profile-3d <mapId> <frames>` profiles this live
     path against a deterministic generated-map topology and reports structural
     batches, dynamic sources, dynamic mesh draws, timing percentiles and memory.
     Image-authored source geometry is cached by source revision, compiler

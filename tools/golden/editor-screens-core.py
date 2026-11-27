@@ -18,9 +18,9 @@ surface; the durable-surface inventory lives beside this harness.
 
 Read-only by construction: no step calls saveData(), and the server is started
 in a child process whose only writes would come from a POST the harness never
-sends. (studio/editor writes form edits straight through to data/*.json -- see
-AGENTS.md -- so a gate that clicked Save would rewrite the campaign it is
-supposed to be measuring.)
+sends. (studio/editor writes form edits straight through to
+projects/*/data/*.json -- see AGENTS.md -- so a gate that clicked Save would
+rewrite the Project it is supposed to be measuring.)
 
 Determinism levers, all applied before the page's own scripts run:
   * fixed 1440x900 viewport at deviceScaleFactor 1, scrollbars hidden;

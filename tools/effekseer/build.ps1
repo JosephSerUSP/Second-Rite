@@ -120,7 +120,7 @@ Write-Host "Linking $out ..."
     -static -static-libgcc -static-libstdc++ "-Wl,--exclude-all-symbols"
 if ($LASTEXITCODE -ne 0) { throw "shim link failed" }
 
-# presentation/effekseer.lua resolves every symbol CDEF declares at init and
+# runtime/presentation/effekseer.lua resolves every symbol CDEF declares at init and
 # refuses a DLL missing any of them, so a partial build degrades loudly rather
 # than dying mid-draw. Check here too, where the fix is one rebuild away.
 $exports = & (Join-Path $MinGWBin "nm.exe") --defined-only $out 2>$null |

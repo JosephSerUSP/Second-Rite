@@ -16,7 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "tools\golden\check-state.ps
 echo.
 echo ---------------------------------------------------------
 echo G4 finished. If STALE, run:
-echo   powershell -File tools\golden\capture-state.ps1
+echo   powershell -NoProfile -ExecutionPolicy Bypass -File tools\golden\capture-state.ps1
 echo then commit docs\ENGINE-STATE.md
 echo ---------------------------------------------------------
 pause

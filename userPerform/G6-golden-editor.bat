@@ -11,7 +11,7 @@ REM  the data the editor writes; nothing looked at the editor
 REM  itself, so an empty form or a tab that throws before it
 REM  paints stayed invisible until someone opened that exact tab.
 REM
-REM  Read-only: no step saves, so it cannot touch data\*.json.
+REM  Read-only: no step saves, so it cannot touch projects\editor-fixture\data\*.json.
 REM
 REM  Needs Node, Python (+ the websocket-client package) and
 REM  Chrome. Set CHROME_PATH if Chrome is not in Program Files.

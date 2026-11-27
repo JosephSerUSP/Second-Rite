@@ -5,10 +5,10 @@
 > answer the questions in
 > [`docs/design/runtime/rendering/renderer-3d-roadmap.md`](../../docs/design/runtime/rendering/renderer-3d-roadmap.md)
 > §6, not to serve as the current status of the integration. **Effekseer is now
-> wired into the engine**: `presentation/effekseer.lua` drives it as an
-> animation track type (`effekseer` in `data/animations.json`), it is
+> wired into the engine**: `runtime/presentation/effekseer.lua` drives it as an
+> animation track type (`effekseer` in `projects/*/data/animations.json`), it is
 > previewed in the editor, and a frozen fixture effect is covered by G5. For
-> what exists today, read `presentation/effekseer.lua` and
+> what exists today, read `runtime/presentation/effekseer.lua` and
 > `docs/design/runtime/rendering/renderer-3d-roadmap.md` §6, not this file — the technical
 > findings below (build recipe, z-order trap, GL state guard) remain accurate
 > and are still the reference for anyone touching the shim, but the framing
@@ -85,7 +85,7 @@ process died much later at the first call to a symbol that build never exported
 — deep inside a draw, with an FFI message naming a symbol and nothing else.
 This bit a worktree running a shim from before `efk_set_effect_flip` existed.
 
-`presentation/effekseer.lua` now resolves **every** symbol its `CDEF` declares
+`runtime/presentation/effekseer.lua` now resolves **every** symbol its `CDEF` declares
 at init and degrades on the first missing one, naming the symbol and the fix.
 `build.ps1` cross-checks the same two lists after linking. The list is parsed
 from the declarations at both ends rather than written a third time, so a new
@@ -140,7 +140,7 @@ than working around it at the call site.
 
 - Effekseer's sound backends — all four are switched off at configure time.
   LOVE owns audio.
-- Engine wiring. That now lives in `presentation/effekseer.lua` and the
+- Engine wiring. That now lives in `runtime/presentation/effekseer.lua` and the
   `effekseer` animation track type, not in this spike directory — see the
   callout at the top of this file.
 - Determinism plumbing. `efk_update` already takes an explicit delta in

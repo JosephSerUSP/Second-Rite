@@ -3,7 +3,7 @@ REM ============================================================
 REM  G2 - GOLDEN GATE
 REM  Runs the battle golden-master and diffs each fixture
 REM  against tools\golden\battle_<key>.log (line-ending
-REM  normalized). Fixtures live in data\goldenBattles.json.
+REM  normalized). Fixtures live in projects\hichaukitoden-game\data\goldenBattles.json.
 REM  PASS when it prints:  Golden log matches.
 REM
 REM  Delegates to the existing tools\golden\check.ps1 so there

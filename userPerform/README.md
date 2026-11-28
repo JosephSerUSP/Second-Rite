@@ -37,7 +37,7 @@ Notes:
   reviewed action for intentional changes only.
 - **G4 is different:** a red G4 means `docs/ENGINE-STATE.md` is *stale*, not
   that the engine is wrong. Fix it by regenerating:
-  `powershell -File tools\golden\capture-state.ps1`, then commit the file.
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools\golden\capture-state.ps1`, then commit the file.
 - **G5 is the only gate that sees the 3D world view.** G1 validates data, G2
   diffs battle logs, G3 diffs UI *events* — a renderer change can pass all of
   them and still be visibly broken. Frames that differ are written to
@@ -52,7 +52,8 @@ Notes:
   port and drives a headless Chrome through every tab and modal, so it does not
   disturb (or read from) a dev server you already have on 8080. It is
   **read-only** — no step calls Save, which matters because the editor writes
-  form edits straight through to `projects/hichaukitoden-game/data/`. Differing frames land in
+  form edits straight through to the opened Project's `data/` (for G6,
+  `projects/editor-fixture/data/`). Differing frames land in
   `tools/golden/editor-screens-actual/` (gitignored); open them next to
   `tools/golden/editor-screens/`. Same rule as G2/G3/G5: never recapture to
   clear a red diff. It compares *pixels* in a browser, so a Chrome or font

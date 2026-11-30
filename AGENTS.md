@@ -102,7 +102,8 @@ while paired-data coherence is a G1 failure.
   fields, a modal that opens empty, or a tab that throws before it paints
   stayed invisible until a human happened to open that exact tab. G6 boots
   `studio/editor/server.js` on a port of its own, drives a headless Chrome
-  through every tab and modal listed in `STEPS` (`tools/golden/editor-screens.py`),
+  through every tab and modal listed in `STEPS` (`tools/golden/editor-screens-core.py`,
+  invoked via `tools/golden/editor-screens.py`),
   and byte-compares the frames against `tools/golden/editor-screens/`; differing
   frames land in `tools/golden/editor-screens-actual/`. It is **read-only** —
   no step calls `saveData()`, which matters because the editor writes form

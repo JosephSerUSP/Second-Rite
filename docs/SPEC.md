@@ -16,8 +16,8 @@ scenes now windows-drawn, Summoner economy live).
 **Eventing is the backbone.** This engine is a deliberate recreation of building
 whole systems out of RPG Maker 2003-style event blocks -- by an author with 20+
 years in that engine -- except the blocks are far more powerful and **the engine
-itself is made of them**. Battle phases (`data/flows.json`), scene logic
-(`data/scenes.json` hooks), recovery sites and quest handling
+itself is made of them**. Battle phases (`data/flows/`), scene logic
+(`data/scenes/` hooks), recovery sites and quest handling
 (`data/commonEvents.json`), map events and traps are all command lists an author
 can open and change without touching Lua.
 
@@ -153,9 +153,9 @@ Classify a new surface before choosing its host:
 1. **Pure / shared executable semantics.** One restricted authored semantic
    source is mechanically generated to ordinary host code, and each host
    executes its generated output locally. Current examples are
-   `shared/semantics/vertex-shading.ts`, `sprite-timing.ts` and the sprite
-   metadata/resolution semantics in `sprite-resolution.ts`, with checked-in JS
-   under `studio/editor/js/generated/` and Lua under `engine/generated/`.
+   `shared/semantics/vertex-shading.ts`, `sprite-timing.ts`,
+   `sprite-resolution.ts`, and `world-view.ts`, with checked-in JS
+   under `studio/editor/js/generated/` and Lua under `runtime/engine/generated/`.
    `presentation/sprite_sheet.lua` still owns LÖVE filesystem/resource lookup,
    image caching/drawing and the presentation clock; those host facilities are
    not duplicated by the pure leaves.
@@ -273,7 +273,7 @@ Node runtime. Authoring routes and verification boundaries are in
 
 ### 1.2 Presentation
 
-- **Scenes are data** (`data/scenes.json`): `{id, name, kind, draw, hooks,
+- **Scenes are data** (`data/scenes/`): `{id, name, kind, draw, hooks,
   scripts, windows}`. **Every scene declares how it draws** — there is no
   host-side fallback (24.07.2026); an unrecognized `draw` is a hard error in
   `scene_host.draw` and a G1 failure:
@@ -2188,7 +2188,8 @@ and one GPU/browser: a driver, font or Chrome update can legitimately shift them
 and deciding that is an owner call, never a silent recapture. G6 is read-only by
 construction (no step saves), which matters because the editor writes form edits
 straight through to `data/*.json`; adding an editor tab or modal means adding a
-step to `STEPS` in `tools/golden/editor-screens.py`, and the gate reports an
+step to `STEPS` in `tools/golden/editor-screens-core.py` (invoked via
+`tools/golden/editor-screens.py`), and the gate reports an
 unclaimed reference as `ORPHANED`. G6 boots against a frozen fixture Project
 (`projects/editor-fixture/`, via `SECOND_RITE_PROJECT`), decoupling editor
 health from game content churn.
@@ -2630,7 +2631,8 @@ data is never a fallback. The staged tree contains exactly one `data/` root.
 
 The staging allowlist never copies the editor, test suites, golden fixtures,
 generation tooling, or repository metadata. The packer creates
-`dist/Second Rite.love` from that staged root and uses the release-only
+`dist/<productName>.love` from that staged root and materializes the Project's
+identity (`t.identity`, `t.window.title`) into the release-only
 `runtime/release-conf.lua`, keeping development console settings out of a
 distributed archive. A shipped archive therefore has no runtime authored-root
 selection protocol: the complete resolved player game is already materialized.
@@ -2657,11 +2659,12 @@ being paid for twice. Unsaved authored edits are the one check the server cannot
 make, since the exporter only ever sees what is on disk; the dialog raises it
 from the editor's own dirty state and blocks export until it is resolved.
 
-`tools/export/build-metadata.json` owns the few strings the exporter itself
-owns — what the player-facing artifacts are *called*. It deliberately does not
-own the window title: `conf.lua` already does, and build metadata must not
-become a second place to change the game's name in. Every artifact name derives
-from it, so no packager hardcodes a product name of its own.
+`<project>/data/project.json` (read by `tools/export/project-identity.js`) owns
+the player-facing identity and artifact-naming strings — `name`, `identity`,
+`productName`, `executableName`, `buildSlug`, `windowTitle`, and `productVersion`
+(with neutral directory-derived defaults when absent). Every artifact name and
+release `conf.lua` identity derives from it, so no packager hardcodes a product
+name of its own.
 
 Release preflight verifies the Effekseer shim by reading the DLL's PE export
 table and comparing it against the symbols parsed out of

@@ -162,11 +162,9 @@ npm run project -- play projects/labs/mist-isle
 
 ## Portability contract
 
-`studio/editor/second-gate-portability-smoke.js` is the pre-move acid test for the current default Second Gate Project. It copies only Project-owned `data/` and `assets/` to a temporary external root, then proves that installed Thestra can open it, stage/Test Play it, validate its compiled semantic data, and perform a normal hermetic export.
+`studio/editor/second-gate-portability-smoke.js` is the portability acid test for the default Second Gate Project (`projects/hichaukitoden-game/`). It copies only Project-owned `data/` and `assets/` to a temporary external root, asserts the installation root remains free of Project-owned trees, then proves that installed Thestra can open the copy, stage/Test Play it, validate its compiled semantic data, and perform a normal hermetic export.
 
 The test also rewrites only the external copy's `data/project.json` and proves the resulting `.love` name, LÖVE save identity, and window title change with that Project while installed Thestra remains untouched. This is the negative control against checkout/Second Gate identity leakage.
-
-After the physical #700 move, this test should keep the same contract and merely copy the new default Project root; it must not become a second special Second Gate staging pipeline.
 
 ## Agent rule of thumb
 

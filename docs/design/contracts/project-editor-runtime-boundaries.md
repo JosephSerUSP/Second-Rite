@@ -46,8 +46,8 @@ belongs to rather than relying on both roots having the same value.
 
 Root derivation belongs in one shared path-resolution seam. `SECOND_RITE_PROJECT`
 is the explicit selector for opening a Project outside the installation; an
-unset selector may use the installation tree as the Project for ordinary
-repository-local authoring. Invalid configured Project paths must fail at boot
+unset selector resolves the default Project (`projects/hichaukitoden-game/`),
+not the installation root. Invalid configured Project paths must fail at boot
 with the path and reason rather than producing an apparently empty Studio.
 
 ### 2. Project-owned resource resolution, inherited authored layers, editor-owned chrome

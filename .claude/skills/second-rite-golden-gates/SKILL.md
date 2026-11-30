@@ -40,8 +40,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\golden\check.ps1
 ```
 
 `check-validate.ps1` (G1), `check.ps1` (G2), `check-ui.ps1` (G3),
-`check-state.ps1` (G4), `check-screens.ps1` (G5), `check-editor.ps1` (G6). The
-`.sh` twins are Linux-only — on this machine always use `.ps1`.
+`check-state.ps1` (G4), `check-screens.ps1` (G5), `check-editor.ps1` (G6). (The
+legacy `.sh` files in `tools/golden/` still invoke bare `love .` from pre-#700
+and are not maintained for staged Projects — always use `.ps1`.)
 
 Since #700 the repository root owns no `data/`, so a bare `lovec . <command>`
 cannot run any gate. Each `.ps1` above stages the default Project through
@@ -163,7 +164,8 @@ These have each cost a real debugging session.
 
 New scene, tab or modal → add it to the harness in the same change, or it is
 invisible to every gate. G5 scenes come from the screenshot harness; G6 steps
-from `STEPS` in `tools/golden/editor-screens.py`. A tab that throws before it
+from `STEPS` in `tools/golden/editor-screens-core.py` (invoked via
+`tools/golden/editor-screens.py`). A tab that throws before it
 paints breaks no other gate — that is precisely the hole G6 exists to close.
 
 ## Recapture (owner-signed only)

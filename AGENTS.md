@@ -204,7 +204,7 @@ it. Practical consequences an agent must internalize:
 - **Prefer expressing a feature as event commands over writing Lua.** If a
   mechanic can be a command list in a flow, scene hook, or common event, that is
   the correct implementation — not a shortcut. Several traits are implemented
-  entirely in data (see `data/flows.json`).
+  entirely in data (see `data/flows/`).
 - **When Lua is needed, add a reusable primitive, not a special case.** The right
   move is a new registry command / a new ref or scope / a new formula token that
   data can then compose — e.g. `FOR_EACH`'s `neighbor` ref serves any adjacency
@@ -222,7 +222,7 @@ it. Practical consequences an agent must internalize:
   registry entry **plus** a handler. The validator and editor read the registry,
   so the registry — not a hand-written list — is the extension point.
 - **Behavior in data is real implementation.** Phase logic lives in
-  `data/flows.json`, scene logic in `data/scenes.json` hooks, both run by one
+  `data/flows/`, scene logic in `data/scenes/` hooks, both run by one
   interpreter. Do not add a Lua fallback "in case the data is missing" — hosts
   call `flow.run(phase, ctx)` unconditionally and the validator requires the
   phase to exist. Two paths for one behavior is the bug.
@@ -300,9 +300,10 @@ it. Practical consequences an agent must internalize:
   touches `iconset.png`. New icon presentation (borders, overlays, stack
   counts) goes in the one renderer, not the caller. SPEC §1.21.
 - **The engine never requires presentation.** Use the
-  `interpreter.bindPresentation` seam. (`runtime/engine/validator.lua` and
-  `runtime/engine/cli_tools.lua` are the deliberate exceptions: they are build tools
-  that validate presentation data, not runtime engine code.)
+  `interpreter.bindPresentation` seam. (`runtime/engine/validator_core.lua`,
+  `runtime/engine/validator_rules.lua`, and `runtime/engine/cli_tools.lua` are
+  the deliberate exceptions: they are build tools that validate presentation
+  data, not runtime engine code.)
 - **Presentation feel is a rule, not a preference** — rich vertical gradients for
   major menus (never flat dark overlays), panels that slide via timer states,
   gauges that interpolate instead of jumping, damage numbers with velocity and

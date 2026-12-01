@@ -118,8 +118,9 @@ local function conf(group, key, default)
     return default
 end
 
--- Database validation for `lovec . validate` lives in engine/validator.lua
--- (cross-reference integrity plus a scripted battle round). main.lua only
+-- Database validation for `lovec . validate` lives in engine/validator_core.lua
+-- (and engine/validator_rules.lua / engine/project_validator_rules.lua):
+-- cross-reference integrity plus a scripted battle round. main.lua only
 -- dispatches to it from the CLI branch in love.load.
 
 -- Golden-master battle log validation

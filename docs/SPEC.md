@@ -43,23 +43,23 @@ Everything in Sec.1 follows from that goal rather than the reverse:
 - **All game content lives in `data/*.json`** — actors, items, skills,
   passives, states, roles, elements, maps, events, commonEvents, quests,
   shops, sounds, themes, terms, animations, scenes, flows, system, engine.
-  `engine/data/loader.lua` loads them; Lua never hardcodes content.
+  `runtime/engine/data/loader.lua` loads them; Lua never hardcodes content.
 - **`data/engine.json` is the registry**: command definitions (id, params,
   contexts, interactive flag), effect types, trait codes, meta keys,
   formula tokens. Adding a command/effect/trait means a registry entry +
   a handler — the validator and the editor pick it up from the registry.
 - **Flows are the single source of truth for phase logic.**
-  `data/flows.json` maps phases (`battle.victory`, `battle.defeat`,
+  `data/flows/` maps phases (`battle.victory`, `battle.defeat`,
   `battle.encounter_check`, …) to command lists run in immediate mode by
-  `engine/interpreter.lua`. There are no legacy Lua fallback blocks; hosts
+  `runtime/engine/interpreter.lua`. There are no legacy Lua fallback blocks; hosts
   call `flow.run(phase, ctx)` unconditionally and the validator requires
   the phases they depend on to exist and execute.
-- **One command language, one interpreter** (`engine/interpreter.lua`).
+- **One command language, one interpreter** (`runtime/engine/interpreter.lua`).
   Map events, common events, battle phases, and scene hooks all compile
   through it. Interactive commands (TEXT, CHOICE, …) compile to dialogue
   graphs; non-interactive runs compile to immediate-mode blocks
   (RUN_IMMEDIATE bridges mixed lists).
-- **Formulas, not scripts** (`engine/formula.lua`): numeric/boolean params
+- **Formulas, not scripts** (`runtime/engine/formula.lua`): numeric/boolean params
   accept sandboxed expressions over registry-declared tokens
   (`session.encounterRate`, `enemy.maxHp`, …). The sandbox rejects any
   environment access (`os.*` etc.).
@@ -156,7 +156,7 @@ Classify a new surface before choosing its host:
    `shared/semantics/vertex-shading.ts`, `sprite-timing.ts`,
    `sprite-resolution.ts`, and `world-view.ts`, with checked-in JS
    under `studio/editor/js/generated/` and Lua under `runtime/engine/generated/`.
-   `presentation/sprite_sheet.lua` still owns LÖVE filesystem/resource lookup,
+   `runtime/presentation/sprite_sheet.lua` still owns LÖVE filesystem/resource lookup,
    image caching/drawing and the presentation clock; those host facilities are
    not duplicated by the pure leaves.
 
@@ -255,8 +255,8 @@ explicit owner save, never because the bridge performed it.
 
 Existing local counterparts that have not yet moved to a shared/generated
 contract are bounded technical debt, not new precedent. Static-light bake/sample
-(`engine/lighting.lua` and `studio/editor/js/thestra-viewport-contract.js`) and
-the icon palette mirror (`presentation/ui.lua` and
+(`runtime/engine/lighting.lua` and `studio/editor/js/thestra-viewport-contract.js`) and
+the icon palette mirror (`runtime/presentation/ui.lua` and
 `studio/editor/js/icon-renderer.js`) remain paired, tested/pinned cases with no
 permission for additional copies. Future changes should migrate them to the
 shared/generated class or give the migration an explicit follow-up issue.
@@ -278,12 +278,12 @@ Node runtime. Authoring routes and verification boundaries are in
   host-side fallback (24.07.2026); an unrecognized `draw` is a hard error in
   `scene_host.draw` and a G1 failure:
   - `"draw": "windows"` — rendered entirely from the `windows` array by
-    `presentation/window_renderer.lua`. Every windows-drawn scene, battle included
+    `runtime/presentation/window_renderer.lua`. Every windows-drawn scene, battle included
     (22 of 23 scenes; only `map` uses `"draw": "world"` — the old "legacy-drawn
     holdout frozen pending Summoner rework" state is over). Such a scene may
     also set `"backdrop": "map"` to show the world behind its windows, VN-style.
   - `"draw": "world"` — a world view named by `world` (registry:
-    `presentation/world_renderer.lua`), with the scene's windows layered on
+    `runtime/presentation/world_renderer.lua`), with the scene's windows layered on
     top by the same window renderer. Only `map` (`world: "map"`, the
     polygonal world renderer) uses this. Its world-space surfaces use hardware
     depth testing; the renderer clears only depth before later 2D presentation
@@ -314,7 +314,7 @@ illumination. That field is now rejected by the validator. Maps carrying one
 migrate mechanically, `paintCorrection = light - bake(sources, ambient)`, which
 round-trips exactly because composition is plain addition under a clamp.
 
-`engine/lighting.lua` owns the whole contract: `bake`, `neutralBase`, `compose`,
+`runtime/engine/lighting.lua` owns the whole contract: `bake`, `neutralBase`, `compose`,
 `resolve` and `gatherSources`. `resolve` takes sources rather than map data, so
 the module never learns the shape of a map; `gatherSources` is the one place
 the authored-then-generated source order is decided. A map that derives nothing
@@ -364,11 +364,11 @@ disagree about what a correction means.
     old `town` scene — legacy-drawn, unreachable,
     superseded by the town *map* — was deleted in the purge.
 - **The Summoner rework is live**: per-round MP drain in battle
-  (`engine/battle.lua`), per-step field drain (`engine/exploration.lua`),
+  (`runtime/engine/battle.lua`), per-step field drain (`runtime/engine/exploration.lua`),
   sacrifice with level-scaled EXP/rewards (`SACRIFICE_EXP_RATE` trait),
   species unlock flags, and the shared `ritual` scene
   (summon/promote/sacrifice) plus `reserve` scene.
-- **`presentation/renderer.lua` is live shared presentation, not a legacy
+- **`runtime/presentation/renderer.lua` is live shared presentation, not a legacy
   renderer** — despite the name it holds window-content drawers that
   `window_renderer` dispatches to (enemy row, battle log, victory panel),
   cross-cutting FX services (damage popups, text reveal, battle anims), and
@@ -376,7 +376,7 @@ disagree about what a correction means.
 - **The engine never requires presentation.** Where a command or SCRIPT api
   call needs presentation (is the battle log still revealing? re-point at a
   swapped session?), the host injects hooks via
-  `interpreter.bindPresentation` (bound in `main.lua`); unbound, every hook
+  `interpreter.bindPresentation` (bound in `runtime/main.lua`); unbound, every hook
   degrades to a no-op/false so headless runs work.
 - **Animations are data** (`data/animations.json`): typed track lists
   (tint, blend, transform, shake, particles, force_field, gradient_map,
@@ -384,10 +384,10 @@ disagree about what a correction means.
   …) must exist and hard-validate; assignable entries soft-validate so new
   track types can ship data-first. An entry may author an `anchor` saying
   where on its target it attaches — see §2.4.
-- **Battler placement is one module** (`presentation/battler_geometry.lua`):
+- **Battler placement is one module** (`runtime/presentation/battler_geometry.lua`):
   battler → rect, rect + anchor spec → point. Popups, animations, reticles,
   slot indicators and the enemy info block all read it. See §2.4.
-- **Targeting is one resolver** (`engine/targeting.lua`): declarative
+- **Targeting is one resolver** (`runtime/engine/targeting.lua`): declarative
   target specs on skills/items, expanded by `targeting.expand` for both AI
   and player paths. `expand` errors on unknown specs; the validator gates
   every spec in data.
@@ -395,7 +395,7 @@ disagree about what a correction means.
 Authored Scene windows may use the registry style `modelScene` with a
 `viewport` definition: a perspective camera (position, target, fov), and a
 list of Model references with formula-bound position, scale, yaw, tint and
-visibility. `presentation/scene_model_view.lua` consumes those resolved
+visibility. `runtime/presentation/scene_model_view.lua` consumes those resolved
 transforms through the shared Model acquisition and mesh-material shader
 seams. It never updates gameplay state. Studio edits the definition through
 the schema form layer; native Scene preview renders it. G1 rejects missing
@@ -449,10 +449,10 @@ scene inventing its own chrome:
   `battle`'s `battle_help` window during `victory`.)
 - **Bottom: a persistent dock.** "Persistent" is now literal (29.07.2026):
   the dock is **not a scene's window**. It is one surface owned by
-  `presentation/dock.lua`, whose state — window tables, animation clocks,
+  `runtime/presentation/dock.lua`, whose state — window tables, animation clocks,
   visibility history — lives in that module and therefore survives
   `scene_host` push/pop/goto untouched. Scenes only declare *which variant*
-  they want, via `config.dock` in `scenes.json`:
+  they want, via `config.dock` in `data/scenes/`:
 
   ```json
   "dock": { "variant": "party_status", "cursor": "sceneState.mode == 4 and sceneState.partyIdx or 0" }
@@ -556,14 +556,14 @@ scene inventing its own chrome:
   the selected item's authored description (flavor); the dock's lower-left
   shell derives gameplay text from the item's live `effects`, `traits`, and
   Savor traits using registry labels. The untitled upper-right showcase renders
-  the selected item's 3D model through `presentation/item_model_view.lua`, with
+  the selected item's 3D model through `runtime/presentation/item_model_view.lua`, with
   a clear empty state. It formerly resolved an authored `keyArt` image; models
   superseded that, #227 removed the art and the authored values, and the field
   itself is gone — a data key nothing renders is a trap for the next author who
   fills it in and waits for something to appear.
 
 Item inspection and world placements acquire registered static Models through
-`presentation/model_resource.lua`. Canonical staging compiles their geometry and
+`runtime/presentation/model_resource.lua`. Canonical staging compiles their geometry and
 explicit source-material binding into content-addressed Model Bundles. A bound
 recipe's source path resolves to stable Model identity; unregistered OBJ sources
 remain explicit migration inputs. The item window fits the acquired Model to
@@ -673,7 +673,7 @@ enemies. That list does not merely check existence — it *runs* each phase
 against a fresh session, so the three gained real smoke coverage in the
 trade. `combat.regenRate` / `combat.poisonRate` went too: nothing else read
 them, and the editor was still offering both as System settings that changed
-nothing. The flee and encounter settings stayed, because `flows.json`
+nothing. The flee and encounter settings stayed, because `data/flows/`
 genuinely consumes those.
 
 Map encounter entries may author `levelMin` and `levelMax` alongside `id` and
@@ -687,7 +687,7 @@ non-positive weights. The map editor authors and displays the range.
 — which is the job it should have had all along: proving a phase exists, not
 choosing whether to use it.
 
-`presentation/renderer.lua` was investigated and deliberately NOT split: it
+`runtime/presentation/renderer.lua` was investigated and deliberately NOT split: it
 is live shared presentation (§1.2), so a file split would be churn with
 regression risk and no functional gain.
 
@@ -699,17 +699,17 @@ hatch, replacing the old dead `tiles{}` grid and the lamp's free-text
 `material` field (see `docs/design/studio/tileset-and-events-redesign.md` §8.1):
 
 - `visual` — a feature/material id resolved against the tileset's merged
-  `tiles` table (same id space as `data/tilesets.json`'s `features[].id`);
+  `tiles` table (same id space as `data/tilesets/`'s `features[].id`);
   wins over generated light-object materials.
 - `passable` — overrides the layout char's solidity (illusory wall = `true`
   despite `#`; one-way/blocked floor = `false` despite `.`).
 - `mutateTo` — a pending structural-mutation target (`"#"`/`"."`/`"o"`),
-  applied by the `MUTATE_TILE` command (`engine/exploration.lua: mutateTile`)
+  applied by the `MUTATE_TILE` command (`runtime/engine/exploration.lua: mutateTile`)
   and cleared once consumed.
 - `hidden` (on the *event*, not the override) — an event at an overridden
   cell renders nothing until that cell's `mutateTo` has been consumed.
 
-`engine/exploration.lua: buildOverrideIndex` indexes this once per map load
+`runtime/engine/exploration.lua: buildOverrideIndex` indexes this once per map load
 (`session.overrideIndex`, keyed 1-indexed `"x,y"` to match `session.mapGrid`).
 
 ### 1.7 Structural `opening` cell (23.07.2026)
@@ -767,8 +767,8 @@ hold N weighted variants now.
 
 The redundant `tiles{}` mirror the old editor dual-wrote alongside
 `features[]` (dead per §0 — nothing ever read it by map cell) is dropped on
-save; `features[]` is the single source of truth. `presentation/
-viewport_3d.lua`'s atlas loader no longer merges a legacy `tiles{}` at all —
+save; `features[]` is the single source of truth.
+`runtime/presentation/viewport_3d.lua`'s atlas loader no longer merges a legacy `tiles{}` at all —
 the mirror was purged from both the loader and `tilesets.json` on 24.07.2026
 (see §1.5).
 
@@ -828,7 +828,7 @@ A map may author a sparse `tilesetOverride` instead of duplicating its base
 tileset. The delta mirrors the pool structure (`base.walls/floors/ceilings/skies`,
 `doors`, `features`, `fixturePrefabs`): entries merge by `id`, new ids append,
 and an existing entry may be removed with `{id,remove:true}`. Nested objects
-merge while coordinate/color arrays replace. `engine/tileset_resolver.lua` is
+merge while coordinate/color arrays replace. `runtime/engine/tileset_resolver.lua` is
 the single immutable resolver used by both fixture injection and the renderer;
 loader-owned data is never modified, and overridden maps receive distinct atlas
 cache identities. G1 rejects unknown delta fields, duplicate ids, malformed
@@ -839,7 +839,7 @@ Door and fixture variants may also author an optional `model` project path
 naming a static `.obj` kit piece. Tileset Studio exposes the field on those
 pools and G1 requires the file to exist; a model-backed variant does not also
 need atlas coordinates.
-`presentation/obj_model.lua` is the single runtime loader: it supports OBJ
+`runtime/presentation/obj_model.lua` is the single runtime loader: it supports OBJ
 positions/UVs/normals, polygon triangulation, negative indices, generated face
 normals, and MTL `Kd`/`map_Kd`, with nearest-filtered textures and one cached
 static GPU mesh per material group. Unsupported directives, invalid indices,
@@ -927,7 +927,7 @@ reusable and registry-backed; none of them names an item.
 
 **Use occasion.** `item.scope` is the independent occasion axis:
 `always` (the unauthored default), `battle`, `field`, `none`.
-`engine/usability.lua` has always branched on it; what is new is that
+`runtime/engine/usability.lua` has always branched on it; what is new is that
 `engine.json -> itemScopes` enumerates the four words, **G1 fails an unknown
 scope**, and the editor's Use Occasion select is built from that registry.
 This is a fail-loud fix, not a feature: an unrecognized scope fell through
@@ -987,7 +987,7 @@ uneven** — never recalculated from species and current level.
 
 Each form authors budgets for three bands (levels 2–10, 11–20, 21–30) in
 `actorData.growthBands`. An instance's `growthSeed` divides each budget into
-uneven per-level packets (`engine/growth.lua`), which accumulate into
+uneven per-level packets (`runtime/engine/growth.lua`), which accumulate into
 `battler.growth`. A stat is then simply `base + accumulated`.
 
 What it replaced: `base * (1 + rate * multiplier * (level-1)^exponent)` — one
@@ -1041,7 +1041,7 @@ gate, and item placement and rarity are what pace it. An entry without `level`
 used to be silently ineligible forever, so a Mimic that should become Pandora at
 level 1 the moment the item exists could not be authored at all.
 
-**One transformation, four callers** (`engine/transform.lua`). Promotion, Egg
+**One transformation, four callers** (`runtime/engine/transform.lua`). Promotion, Egg
 hatching, Homunculus metamorphosis and the reversible Kappa curse preserve the
 same things (growth record, seed, permanent gains, learned skills, name, level,
 history, provenance, Favorite Food) and swap the same things (MPD, capacities,
@@ -1246,7 +1246,7 @@ scratch damage is real and a Pixie punching a Golem is meant to be an almost
 useless action rather than an impossible one. It replaced a `val * (10 / DEF)`
 divisor that got this backwards at low DEF and had no notion of potency.
 
-Resolution order is fixed, and `resolveDamage` in `engine/effects.lua` is the
+Resolution order is fixed, and `resolveDamage` in `runtime/engine/effects.lua` is the
 one implementation — `hp_damage` and `hp_drain` share it so a drain can never
 drift from the curve:
 
@@ -1255,7 +1255,7 @@ relative damage -> potency -> element -> critical x1.5 -> DAMAGE_RATE -> floor 1
 ```
 
 **Elemental affinity is signed before it is multiplied (08.08.2026).**
-`effects.elementMultiplier` in `engine/effects.lua` is the single runtime
+`effects.elementMultiplier` in `runtime/engine/effects.lua` is the single runtime
 authority. Skill element and acting-creature identity remain two independent
 channels. Inside either channel every authored source/target relationship from
 `data/elements.json` contributes `+1` when strong, `-1` when weak, and `0` when
@@ -1650,7 +1650,7 @@ touch `iconset.png`, configure the palette shader, resolve palette or profile
 data, or restore graphics state afterwards. That list is the whole point: it
 used to be scattered, and every future icon feature — rarity borders, cooldown
 overlays, stack counts, pulsing selection — is a change in one file instead of
-a migration across every caller. No module outside `presentation/ui.lua` may
+a migration across every caller. No module outside `runtime/presentation/ui.lua` may
 draw from the iconset.
 
 **A recolour is authored as two plain fields.** `icon` stays an integer forever
@@ -1769,7 +1769,7 @@ suite is the real gate.
 **A map cell is 2.5 metres on every axis.** A wall is one cell high, a floor
 tile is one cell square, and everything drawn on them is sized against that.
 
-The engine does not know this and does not need to. `engine/geometry/plane.lua`
+The engine does not know this and does not need to. `runtime/engine/geometry/plane.lua`
 works in map cells and says so — scale there is "ABSOLUTE (in map cells)" — and
 no metre appears anywhere in the code. The number is a *content* constant, and
 until now it was never written down, so every texture and height map was
@@ -1902,7 +1902,7 @@ shader source, and got a material decision wrong the first time. It bounds what
 an item or world material can *mean*, which is what any texture-authoring or
 model-authoring pass must aim at.
 
-**Two shaders, one shared base.** `presentation/retro_mesh_shader.lua` builds a
+**Two shaders, one shared base.** `runtime/presentation/retro_mesh_shader.lua` builds a
 world shader and an item shader. They deliberately stay separate: the world
 projects camera-relative with pitch, fog and baked `SurfaceLight`, while the
 item shader is a turntable with computed Lambert. Fusing them yields one shader
@@ -1924,7 +1924,7 @@ there or both crawl as the viewport moves; the item turntable owns its whole
 canvas and passes zero.
 
 **What a material can currently express.** The MTL parser
-(`presentation/obj_model.lua`) understands three statements: `Kd` (flat
+(`runtime/presentation/obj_model.lua`) understands three statements: `Kd` (flat
 colour), `map_Kd` (texture) and `refl -type sphere <path>` (sheen map).
 Everything else in an MTL file is ignored, except an unsupported `refl` type,
 which is an error rather than a silent no-op. Lighting is a single fixed
@@ -2037,7 +2037,7 @@ This applies to the editor too: form fields come from the schema layer
 
 ### 2.4 One battler placement, and anchors (29.07.2026)
 
-`presentation/battler_geometry.lua` is the **single authority on where a
+`runtime/presentation/battler_geometry.lua` is the **single authority on where a
 battler is**. It maps a battler to a rect — the sprite box, plus the `frame`
 box that framing UI uses (the portrait for an enemy, the whole status cell for
 a party member) — and everything that attaches to a creature reads it: damage
@@ -2162,7 +2162,7 @@ content that resolves but that nothing can produce — items no reachable shop
 sells and no craft yields, shops no `OPEN_SHOP` opens, creatures no pool or
 promotion path grants, states nothing applies, common events nothing calls — and
 it swings the real Item Creation model over its whole possibility space
-(`engine/craft.lua`, every ingredient pair × every crafter, at the ideation
+(`runtime/engine/craft.lua`, every ingredient pair × every crafter, at the ideation
 centre) rather than re-implementing it. It always exits 0 **by design**: "nothing
 produces this yet" is normally a design observation, and authors legitimately
 build content before its source, so gating it would punish the ordinary order of
@@ -2332,14 +2332,14 @@ varies.** Usually only the data differs and the shape does not.
 The icon picker is a bounded existing local counterpart, not a blanket
 exception to §1.1.2. Calibrating an icon needs a sub-second frame/sub-frame
 authoring loop over one 8×8 sprite, so the picker currently recolours on a JS
-canvas while the runtime palette shader remains in `presentation/ui.lua`.
+canvas while the runtime palette shader remains in `runtime/presentation/ui.lua`.
 That is an authoring-clock decision, not a second semantic authority.
 
 **What limits the damage:** `studio/editor/js/icon-renderer.js` is the single
 editor-side implementation — the picker, the database field swatch and any
 future preview all delegate to it, so there is one JS copy, not one per caller.
 Its `rampColor` and keying predicate are written to mirror the GLSL in
-`presentation/ui.lua`, and the GPU-readback test in `tests/test_icons.lua` pins
+`runtime/presentation/ui.lua`, and the GPU-readback test in `tests/test_icons.lua` pins
 the runtime half to specific numbers, so the thing being mirrored cannot move
 unnoticed.
 
@@ -2360,8 +2360,8 @@ case does not authorize another browser reimplementation of runtime rendering.
   this file (how and why) > GitHub Issues (what we have committed to do next) >
   `docs/design/` + `projects/*/docs/` (intent only, never status) >
   `docs/archive/**` (frozen, never authoritative).
-- Owner-supervision rule: work touching `engine/battle.lua` /
-  `engine/scenes/battle.lua` is owner-supervised, never autonomous.
+- Owner-supervision rule: work touching `runtime/engine/battle.lua` /
+  `runtime/engine/scenes/battle.lua` is owner-supervised, never autonomous.
 - `docs/archive/plans/<round>/` directories are frozen history. New rounds add a
   directory; they do not edit old ones. When a round's rule survives, it
   gets merged into THIS file and cited from here.
@@ -2545,7 +2545,7 @@ semantics; the sequence decides *when and how often* those effects are applied.
 primitive. Animation and wait commands emit replay intent; they do not make the
 authoritative simulation wait on wall-clock presentation.
 
-For **quests**, `engine/quest.lua` is the one authoritative lifecycle owner.
+For **quests**, `runtime/engine/quest.lua` is the one authoritative lifecycle owner.
 Conversation graph opcodes request an offer or completion and choose the next
 dialogue node from the returned outcome; they do not write
 `quest:<id>:active/completed`, select hooks, or infer success from events.
@@ -2668,7 +2668,7 @@ name of its own.
 
 Release preflight verifies the Effekseer shim by reading the DLL's PE export
 table and comparing it against the symbols parsed out of
-`presentation/effekseer.lua`'s own `ffi.cdef` — the same declaration the runtime
+`runtime/presentation/effekseer.lua`'s own `ffi.cdef` — the same declaration the runtime
 resolves at boot, rather than a copied list that can fall behind. Existence is
 not currency: a stale shim loads, initialises, and dies later at the first call
 to a symbol it never exported, which is precisely the failure the runtime
